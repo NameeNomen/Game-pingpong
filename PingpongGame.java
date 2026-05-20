@@ -7,7 +7,9 @@ import java.io.File;
 public class PingpongGame extends JPanel
         implements ActionListener, KeyListener, MouseMotionListener {
 
-    // STATE
+    // =========================
+    // STATE GAME
+    // =========================
     private final int STATE_MENU = 0;
     private final int STATE_PLAYING = 1;
     private final int STATE_GAMEOVER = 2;
@@ -15,23 +17,29 @@ public class PingpongGame extends JPanel
 
     private int currentState = STATE_MENU;
 
-    // LEVEL
+    // =========================
+    // LEVEL & SCORE
+    // =========================
     private int level = 1;
-
-    // SCORE
     private int score = 0;
 
+    // =========================
     // PLAYER
+    // =========================
     private int playerX = 310;
 
+    // =========================
     // BALL
+    // =========================
     private double ballX = 120;
     private double ballY = 350;
 
     private double ballDirX = -2;
     private double ballDirY = -3;
 
+    // =========================
     // BRICK
+    // =========================
     private int[][] map;
 
     private int brickWidth;
@@ -39,18 +47,26 @@ public class PingpongGame extends JPanel
 
     private int totalBricks = 0;
 
+    // =========================
     // TIMER
+    // =========================
     private Timer timer;
 
+    // =========================
     // SPEED
+    // =========================
     private long startTime;
 
     private int speedLevel = 1;
 
-    // BACKGROUND MUSIC
+    // =========================
+    // MUSIC
+    // =========================
     private Clip bgMusic;
 
+    // =========================
     // CONSTRUCTOR
+    // =========================
     public PingpongGame() {
 
         addKeyListener(this);
@@ -70,7 +86,9 @@ public class PingpongGame extends JPanel
         playBackgroundMusic();
     }
 
+    // =========================
     // BACKGROUND MUSIC
+    // =========================
     private void playBackgroundMusic() {
 
         try {
@@ -78,16 +96,27 @@ public class PingpongGame extends JPanel
             String[] musics = {
                     "sounds/bg1.wav",
                     "sounds/bg2.wav",
-                    "sounds/bg3.wav"
+                    "sounds/bg3.wav",
+                    "sounds/bg4.wav",
+                    "sounds/bg5.wav",
+                    "sounds/bg6.wav",
+                    "sounds/bg7.wav",
+                    "sounds/bg8.wav",
+                    "sounds/bg9.wav",
+                    "sounds/bg10.wav",
+                    "sounds/bg11.wav"
             };
 
             int randomMusic =
                     (int)(Math.random() * musics.length);
 
+            File file =
+                    new File(musics[randomMusic]);
+
+            System.out.println(file.exists());
+
             AudioInputStream audioInput =
-                    AudioSystem.getAudioInputStream(
-                            new File(musics[randomMusic])
-                    );
+                    AudioSystem.getAudioInputStream(file);
 
             bgMusic = AudioSystem.getClip();
 
@@ -97,21 +126,27 @@ public class PingpongGame extends JPanel
 
         } catch (Exception e) {
 
-            System.out.println("Background Music Error");
+            e.printStackTrace();
         }
     }
 
-    // SOUND EFFECT
+    // =========================
+    // PLAY SOUND
+    // =========================
     private void playSound(String fileName) {
 
         try {
 
-            AudioInputStream audioInput =
-                    AudioSystem.getAudioInputStream(
-                            new File(fileName)
-                    );
+            File file =
+                    new File(fileName);
 
-            Clip clip = AudioSystem.getClip();
+            System.out.println(file.exists());
+
+            AudioInputStream audioInput =
+                    AudioSystem.getAudioInputStream(file);
+
+            Clip clip =
+                    AudioSystem.getClip();
 
             clip.open(audioInput);
 
@@ -119,30 +154,38 @@ public class PingpongGame extends JPanel
 
         } catch (Exception e) {
 
-            System.out.println("Sound Error");
+            e.printStackTrace();
         }
     }
 
-    // HIT SOUND RANDOM
+    // =========================
+    // HIT SOUND
+    // =========================
     private void playHitSound() {
 
         try {
 
             String[] sounds = {
-                    "sounds/hit1.wav",
-                    "sounds/hit2.wav",
-                    "sounds/hit3.wav"
+                    "sounds/bg1.wav",
+                    "sounds/bg2.wav",
+                    "sounds/bg3.wav",
+                    "sounds/bg4.wav",
+                    "sounds/bg5.wav"
             };
 
             int randomIndex =
                     (int)(Math.random() * sounds.length);
 
-            AudioInputStream audioInput =
-                    AudioSystem.getAudioInputStream(
-                            new File(sounds[randomIndex])
-                    );
+            File file =
+                    new File(sounds[randomIndex]);
 
-            Clip clip = AudioSystem.getClip();
+            System.out.println(file.exists());
+
+            AudioInputStream audioInput =
+                    AudioSystem.getAudioInputStream(file);
+
+            Clip clip =
+                    AudioSystem.getClip();
 
             clip.open(audioInput);
 
@@ -150,11 +193,13 @@ public class PingpongGame extends JPanel
 
         } catch (Exception e) {
 
-            System.out.println("Hit Sound Error");
+            e.printStackTrace();
         }
     }
 
+    // =========================
     // INIT LEVEL
+    // =========================
     private void initLevel(int currentLevel) {
 
         if (currentLevel == 1) {
@@ -216,7 +261,9 @@ public class PingpongGame extends JPanel
         speedLevel = 1;
     }
 
+    // =========================
     // DRAW
+    // =========================
     @Override
     public void paintComponent(Graphics g) {
 
@@ -224,7 +271,6 @@ public class PingpongGame extends JPanel
 
         Graphics2D g2d = (Graphics2D) g;
 
-        // BACKGROUND GRADIENT
         GradientPaint gp = new GradientPaint(
                 0,
                 0,
@@ -238,7 +284,7 @@ public class PingpongGame extends JPanel
 
         g2d.fillRect(0,0,700,600);
 
-        // MENU
+        // ================= MENU =================
         if (currentState == STATE_MENU) {
 
             g.setColor(Color.white);
@@ -272,10 +318,9 @@ public class PingpongGame extends JPanel
             );
         }
 
-        // PLAYING
+        // ================= PLAYING =================
         else if (currentState == STATE_PLAYING) {
 
-            // BRICK
             Color[] colors = {
                     Color.red,
                     Color.orange,
@@ -285,6 +330,7 @@ public class PingpongGame extends JPanel
                     Color.magenta
             };
 
+            // BRICK
             for (int i = 0; i < map.length; i++) {
 
                 for (int j = 0; j < map[0].length; j++) {
@@ -382,10 +428,10 @@ public class PingpongGame extends JPanel
             );
         }
 
-        // GAME OVER
+        // ================= GAME OVER =================
         else if (currentState == STATE_GAMEOVER) {
 
-            g.setColor(Color.black);
+            g.setColor(Color.red);
 
             g.setFont(
                     new Font(
@@ -397,17 +443,11 @@ public class PingpongGame extends JPanel
 
             g.drawString(
                     "GAME OVER",
-                    185,
-                    255
-            );
-
-            g.setColor(Color.red);
-
-            g.drawString(
-                    "GAME OVER",
                     180,
                     250
             );
+
+            g.setColor(Color.white);
 
             g.setFont(
                     new Font(
@@ -416,8 +456,6 @@ public class PingpongGame extends JPanel
                             20
                     )
             );
-
-            g.setColor(Color.white);
 
             g.drawString(
                     "ENTER untuk ulang",
@@ -426,10 +464,10 @@ public class PingpongGame extends JPanel
             );
         }
 
-        // WIN
+        // ================= WIN =================
         else if (currentState == STATE_WIN) {
 
-            g.setColor(Color.black);
+            g.setColor(Color.green);
 
             g.setFont(
                     new Font(
@@ -441,17 +479,11 @@ public class PingpongGame extends JPanel
 
             g.drawString(
                     "LEVEL CLEARED!",
-                    155,
-                    255
-            );
-
-            g.setColor(Color.green);
-
-            g.drawString(
-                    "LEVEL CLEARED!",
-                    150,
+                    140,
                     250
             );
+
+            g.setColor(Color.white);
 
             g.setFont(
                     new Font(
@@ -460,8 +492,6 @@ public class PingpongGame extends JPanel
                             20
                     )
             );
-
-            g.setColor(Color.white);
 
             if (level < 3) {
 
@@ -485,7 +515,9 @@ public class PingpongGame extends JPanel
         g.dispose();
     }
 
+    // =========================
     // GAME LOOP
+    // =========================
     @Override
     public void actionPerformed(ActionEvent e) {
 
@@ -505,7 +537,7 @@ public class PingpongGame extends JPanel
                 speedLevel++;
             }
 
-            // PLAYER COLLISION
+            // COLLISION PLAYER
             Rectangle ballRect =
                     new Rectangle(
                             (int)ballX,
@@ -530,7 +562,7 @@ public class PingpongGame extends JPanel
                 playHitSound();
             }
 
-            // BRICK COLLISION
+            // COLLISION BRICK
             A:
             for (int i = 0; i < map.length; i++) {
 
@@ -596,7 +628,7 @@ public class PingpongGame extends JPanel
 
             ballY += ballDirY;
 
-            // WALL COLLISION
+            // WALL
             if (ballX < 0) {
 
                 ballDirX = -ballDirX;
@@ -612,7 +644,7 @@ public class PingpongGame extends JPanel
                 ballDirX = -ballDirX;
             }
 
-            // LOSE
+            // GAME OVER
             if (ballY > 580) {
 
                 try {
@@ -641,20 +673,19 @@ public class PingpongGame extends JPanel
 
                 currentState = STATE_WIN;
 
-                playSound(
-                        "sounds/win.wav"
-                );
+                playSound("sounds/bg6.wav");
             }
         }
 
         repaint();
     }
 
+    // =========================
     // KEYBOARD
+    // =========================
     @Override
     public void keyPressed(KeyEvent e) {
 
-        // RIGHT
         if (e.getKeyCode()
                 == KeyEvent.VK_RIGHT) {
 
@@ -667,7 +698,6 @@ public class PingpongGame extends JPanel
             }
         }
 
-        // LEFT
         if (e.getKeyCode()
                 == KeyEvent.VK_LEFT) {
 
@@ -680,10 +710,10 @@ public class PingpongGame extends JPanel
             }
         }
 
-        // ENTER
         if (e.getKeyCode()
                 == KeyEvent.VK_ENTER) {
 
+            // START
             if (currentState
                     == STATE_MENU) {
 
@@ -696,6 +726,7 @@ public class PingpongGame extends JPanel
                         System.currentTimeMillis();
             }
 
+            // RESTART
             else if (currentState
                     == STATE_GAMEOVER) {
 
@@ -712,6 +743,7 @@ public class PingpongGame extends JPanel
                         System.currentTimeMillis();
             }
 
+            // NEXT LEVEL
             else if (currentState
                     == STATE_WIN) {
 
@@ -743,7 +775,9 @@ public class PingpongGame extends JPanel
     @Override
     public void keyTyped(KeyEvent e) {}
 
+    // =========================
     // MOUSE
+    // =========================
     @Override
     public void mouseMoved(MouseEvent e) {
 
@@ -769,7 +803,9 @@ public class PingpongGame extends JPanel
     @Override
     public void mouseDragged(MouseEvent e) {}
 
+    // =========================
     // MAIN
+    // =========================
     public static void main(String[] args) {
 
         JFrame frame = new JFrame();
